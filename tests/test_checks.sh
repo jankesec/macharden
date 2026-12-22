@@ -1831,7 +1831,13 @@ MSCP_ERR="${TEST_TMP_DIR}/mscp-baseline.err"
 MSCP_EC=0
 "${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "$MSCP_BASELINE_FIXTURE" \
     -f json -q --no-color -o "$MSCP_JSON" >/dev/null 2>"$MSCP_ERR" || MSCP_EC=$?
-assert_eq "0" "$MSCP_EC" "mSCP baseline scan completes with a passing exit status or findings (expected 0/1)"
+# Findings (exit 1) are normal on a Linux runner running mocked macOS checks;
+# the scan itself must complete and must not return an unrelated status.
+if (( MSCP_EC == 0 || MSCP_EC == 1 )); then
+    log_test "PASS" "mSCP baseline scan completes with exit status 0 or 1"
+else
+    log_test "FAIL" "mSCP baseline scan completes with exit status 0 or 1" "unexpected exit code: $MSCP_EC"
+fi
 
 if python3 - "$MSCP_JSON" <<'PY' 2>/dev/null
 import json, sys
