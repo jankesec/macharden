@@ -6,12 +6,21 @@ macharden \- macOS Security Hardening & Audit Scanner
 [\fB\-h\fR | \fB\-\-help\fR]
 [\fB\-v\fR | \fB\-\-version\fR]
 [\fB\-c\fR | \fB\-\-category\fR \fIcategory\fR]
+[\fB\-t\fR | \fB\-\-check\fR \fIid\fR[,<id>...]]
 [\fB\-f\fR | \fB\-\-format\fR \fIformat\fR]
+[\fB\-l\fR | \fB\-\-lang\fR \fIlanguage\fR]
 [\fB\-o\fR | \fB\-\-output\fR \fIfile\fR]
 [\fB\-q\fR | \fB\-\-quiet\fR]
 [\fB\-\-diff\fR \fIbaseline_file\fR]
 [\fB\-\-fail\-on\-regression\fR]
+[\fB\-\-fail\-on\-warn\fR]
+[\fB\-\-min\-score\fR \fIthreshold\fR]
+[\fB\-\-list\-checks\fR]
+[\fB\-\-explain\fR \fIid\fR]
+[\fB\-\-mscp\-baseline\fR \fIfile\fR]
 [\fB\-\-fix\fR]
+[\fB\-\-dry\-run\fR]
+[\fB\-\-undo\fR]
 [\fB\-\-generate\-fix\fR [\fIfile\fR]]
 [\fB\-\-no\-color\fR]
 [\fB\-\-compliance\fR \fIframework\fR]
@@ -154,12 +163,22 @@ exit code \fB2\fR if any new security regressions are detected (i.e. a check
 that previously passed has now failed or triggered a warning). Useful for
 CI/CD gates and pull request regression prevention.
 .TP
+.B \-\-fail\-on\-warn
+Exit with status 1 when any check returns WARN. A FAIL result already exits 1.
+.TP
+.BR \-\-min\-score " " \fIthreshold\fR
+Exit with status 1 when the Hardening Index is below \fIthreshold\fR, a number
+from 0 to 100 (decimals allowed, for example \fB85.5\fR).
+.TP
 .B \-\-fix
 Interactively step through each failed check or warning that provides an
 automated fix. Prompts the user before applying each command, displaying the
 remediation command and rationale. Supports applying individual fixes (\fBy\fR),
 skipping (\fBn\fR), applying all remaining fixes (\fBa\fR), or aborting
 (\fBq\fR).
+.TP
+.B \-\-dry\-run
+With \fB\-\-fix\fR, print each remediation command without executing it.
 .TP
 .BR \-\-generate\-fix " [" \fIfile\fR ]
 Generate a standalone, executable Zsh remediation script containing all
@@ -168,6 +187,9 @@ If \fIfile\fR is omitted, a default filename (such as \fBfix_hardening.sh\fR or
 a timestamped variant) is created in the current working directory. The
 generated script is marked executable (\fBchmod +x\fR) and includes pre-flight
 safety checks.
+.TP
+.B \-\-undo
+Run the undo script from the most recent remediation backup session.
 .TP
 .B \-\-no\-color
 Disable ANSI color codes and text formatting in terminal output. This can also
@@ -188,6 +210,23 @@ National Institute of Standards and Technology (NIST) Special Publication
 .B mitre
 MITRE ATT&CK Matrix for Enterprise (macOS Tactical Techniques).
 .RE
+.TP
+.B \-\-list\-checks
+List every registered check with its severity, weight and CIS, NIST 800-53,
+MITRE ATT&CK and mSCP mappings. Combine with \fB\-c\fR to list one category.
+This is discovery output only; no detector runs.
+.TP
+.BR \-\-explain " " \fIid\fR
+Audit one check and print its detail card: mappings, pinned mSCP rule links,
+recorded evidence, remediation guidance and references. This is a terminal view
+and cannot be combined with report output or other action options.
+.TP
+.BR \-\-mscp\-baseline " " \fIfile\fR
+Scope the audit to the checks whose advisory NIST mSCP crosswalk intersects the
+rule list in an mSCP baseline YAML (for example \fBcis_lvl1_macos_27.0.yaml\fR).
+Prints direct, related-only and uncovered rule counts and combines with
+\fB\-c\fR and \fB\-t\fR. Requires Python 3. Advisory only: this is not an mSCP
+compliance assessment.
 .TP
 .BR \-\-daemon\-install " [" \fIschedule\fR ]
 Install and schedule a background LaunchAgent in
@@ -421,6 +460,20 @@ Export audit findings in OASIS SARIF v2.1.0 format for GitHub Code Scanning:
 .RS
 .PP
 .B macharden \-f sarif \-o macharden-report.sarif
+.RE
+.PP
+List the control catalog and explain one control:
+.RS
+.PP
+.B macharden \-\-list\-checks \-c network
+.PP
+.B macharden \-\-explain HARD\-02
+.RE
+.PP
+Scope an audit to an NIST mSCP baseline:
+.RS
+.PP
+.B macharden \-\-mscp\-baseline cis_lvl1_macos_27.0.yaml
 .RE
 .SH SECURITY CONSIDERATIONS
 .B macharden

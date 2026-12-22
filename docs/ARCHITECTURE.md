@@ -138,12 +138,46 @@ instead of being silently ignored. Supported settings currently include:
 Skipping a check records a neutral result so the report preserves evidence that
 the control was intentionally excluded.
 
+## Control catalog and mSCP crosswalk
+
+`lib/catalog.sh` reads the check registry plus `data/compliance_mappings.json` and
+`data/mscp_crosswalk.json`. It backs two discovery modes that run no detector:
+`--list-checks [--category ...]` and, after a single-check audit,
+`--explain <ID>`, which adds the recorded evidence, result and remediation.
+
+The crosswalk maps a check to NIST macOS Security Compliance Project (mSCP) rule
+IDs with one of two relations:
+
+| Relation | Meaning | Counts as coverage |
+|---|---|---|
+| `direct` | The local detector tests the same setting or requirement as the mSCP rule. | Yes |
+| `related` | A nearby mSCP rule that is stricter, narrower or broader. | No |
+
+The file pins the upstream repository, commit, date and rule paths; the titles in
+`rule_index` identify the rules at that revision. `data/compliance_mappings.json`
+carries the same pinned rule URLs as `mscp` references, so every report format
+shows them. The crosswalk is advisory: macharden does not generate mSCP baselines
+or configuration profiles and is not an mSCP compliance assessment.
+
+`lib/mscp.sh` implements `--mscp-baseline <file.yaml>`. It reads the title and rule
+list from an mSCP baseline, keeps the checks whose `direct` or `related` rules
+intersect the list, and reports direct coverage, related-only rules and uncovered
+rules. It adds no new policy: `is_check_filtered()` simply intersects the baseline
+scope with the category and `--check` filters. `report_json` records the scope and
+counts under the top-level `mscp_baseline` key when the flag is used.
+
 ## Reporting and drift
 
 Terminal output is adaptive from narrow to wide viewports. Markdown and JSON are
 portable evidence formats; HTML is a standalone local dashboard; SARIF supports
 code-scanning integrations. JSON baselines can be compared with `--diff` to
 identify regressions without treating a new scan as historical truth.
+
+JSON check entries carry `severity` (derived from the weight, like the terminal and
+HTML badges: 9-10 CRITICAL, 7-8 HIGH, 5-6 MEDIUM, 1-4 LOW) and `mscp` (`direct` and
+`related` rule ID arrays) in addition to the existing weight, evidence and
+references. The no-Python JSON fallback writes `severity` but, like the reference
+links, omits the mapping-derived fields.
 
 All report formats are derived from the same result arrays. Format-specific code
 must not alter status, score, remediation type, or compliance meaning.
@@ -164,6 +198,11 @@ The reviewed anchors for the current design were:
 - `usnistgov/macos_security` at `c1e6cf9c41d518d0456ab6a7f12a1a4d1f227715`
 - `CISOfy/lynis` at `cd2c72ff101627bdf4b468950bb601581d02ce60`
 - `drduh/macOS-Security-and-Privacy-Guide` at `8741ed7ab5f920c8d1092eaa4a997a218d3c7821`
+
+The mSCP rule crosswalk is a separate, later snapshot pinned to
+`usnistgov/macos_security` at `6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d` (2026-12-17,
+retrieved 2026-12-22). Its 49 rule titles and paths are recorded in
+`data/mscp_crosswalk.json`; `docs/CHECKS.md` is generated from the same file.
 
 These are design references, not claims of complete coverage or source-code
 inheritance. New controls should record the upstream rule or document revision,

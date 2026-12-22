@@ -69,6 +69,9 @@ require_python3() {
 # Filter-check list (target specific checks, comma-separated)
 typeset -ga MACHAR_FILTER_CHECK_IDS=()
 
+# Optional mSCP baseline scope: check IDs selected by lib/mscp.sh. Empty means no scope.
+typeset -ga MSCP_BASELINE_CHECK_IDS=()
+
 # Add one or more check IDs to the filter list (e.g. HARD-18,HARD-20)
 add_filter_check() {
     local raw="${1:-}"
@@ -86,16 +89,28 @@ add_filter_check() {
 is_check_filtered() {
     local id="${1:u}"
     id="${id//‑/-}"
-    if (( ${#MACHAR_FILTER_CHECK_IDS[@]} == 0 )); then
-        return 0
+    local f matched
+    if (( ${#MACHAR_FILTER_CHECK_IDS[@]} > 0 )); then
+        matched=0
+        for f in "${MACHAR_FILTER_CHECK_IDS[@]}"; do
+            if [[ "$f" == "$id" ]]; then
+                matched=1
+                break
+            fi
+        done
+        (( matched )) || return 1
     fi
-    local f
-    for f in "${MACHAR_FILTER_CHECK_IDS[@]}"; do
-        if [[ "$f" == "$id" ]]; then
-            return 0
-        fi
-    done
-    return 1
+    if (( ${#MSCP_BASELINE_CHECK_IDS[@]} > 0 )); then
+        matched=0
+        for f in "${MSCP_BASELINE_CHECK_IDS[@]}"; do
+            if [[ "$f" == "$id" ]]; then
+                matched=1
+                break
+            fi
+        done
+        (( matched )) || return 1
+    fi
+    return 0
 }
 
 # Add one or more check IDs to the skip list (comma-separated, case-insensitive)

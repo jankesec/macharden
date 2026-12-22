@@ -35,6 +35,13 @@ _macharden() {
         'all:Combined CIS, NIST, and MITRE compliance overview'
     )
 
+    local -a check_ids
+    check_ids=(HARD-01 HARD-02 HARD-03 HARD-04 HARD-05 HARD-06 HARD-07 HARD-08 HARD-09 HARD-10 HARD-11
+        HARD-12 HARD-13 HARD-14 HARD-15 HARD-16 HARD-17 HARD-18 HARD-19 HARD-20 HARD-21
+        NET-01 NET-02 NET-03 NET-04 NET-05 NET-06 NET-07 NET-08 NET-09 NET-10 NET-11 NET-12
+        SEC-01 SEC-02 SEC-03 SEC-04 SEC-05 SEC-06 SEC-07 SEC-08 SEC-09 SEC-10 SEC-11
+        PERS-01 PERS-02 PERS-03 PERS-04 PERS-05 PERS-06 PERS-07 PERS-08 PERS-09 PERS-10)
+
     local -a daemon_schedules
     daemon_schedules=(
         'daily:Run background scan every 24 hours (86,400s)'
@@ -48,7 +55,7 @@ _macharden() {
         '(-h --help)'{-h,--help}'[Display help message and exit]' \
         '(-v --version)'{-v,--version}'[Print version information and exit]' \
         '(-c --category)'{-c,--category}'[Run specific category of audit checks]:category:->categories' \
-        '(-t --check)'{-t,--check}'[Target specific check IDs only (comma-separated, e.g. HARD-18,HARD-20)]:check id:' \
+        '(-t --check)'{-t,--check}'[Target specific check IDs only (comma-separated, e.g. HARD-18,HARD-20)]:check id:->checkids' \
         '(-f --format)'{-f,--format}'[Output report format]:format:->formats' \
         '(-l --lang)'{-l,--lang}'[Report and CLI interface language (en, tr)]:language:(en tr)' \
         '(-o --output)'{-o,--output}'[Save audit report to specified file path]:output file:_files' \
@@ -63,6 +70,9 @@ _macharden() {
         '--generate-fix[Generate automated remediation shell script without applying]::remediation script output:_files -g "*.sh"' \
         '--no-color[Disable ANSI terminal color output]' \
         '--compliance[Filter or map audit checks against security compliance frameworks]:compliance framework:->compliance' \
+        '--list-checks[List the check catalog with CIS, NIST, MITRE and mSCP mappings]' \
+        '--explain[Audit one check and print its mappings, evidence and references]:check id:->checkids' \
+        '--mscp-baseline[Scope the audit to an NIST mSCP baseline YAML]:baseline file:_files -g "*.yaml"' \
         '--daemon-install[Install and schedule background scan LaunchAgent]::schedule:->schedules' \
         '--daemon-uninstall[Unload and remove background scan LaunchAgent]' \
         '--daemon-status[Display background scan agent status and execution history]' \
@@ -81,6 +91,9 @@ _macharden() {
             ;;
         compliance)
             _describe -t compliance 'compliance framework' compliance_frameworks
+            ;;
+        checkids)
+            _describe -t checks 'check id' check_ids
             ;;
         schedules)
             _describe -t schedules 'daemon schedule' daemon_schedules

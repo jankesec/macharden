@@ -984,6 +984,30 @@ for p in ['data/compliance_mappings.json', '../data/compliance_mappings.json', o
         except Exception:
             pass
 
+crosswalk = {}
+for p in ['data/mscp_crosswalk.json', '../data/mscp_crosswalk.json', os.environ.get('BASE_DIR', '') + '/data/mscp_crosswalk.json']:
+    if os.path.isfile(p):
+        try:
+            with open(p, 'r', encoding='utf-8') as f:
+                crosswalk = json.load(f).get('mappings', {})
+                if crosswalk:
+                    break
+        except Exception:
+            pass
+
+def severity_for(weight):
+    try:
+        number = int(weight)
+    except (TypeError, ValueError):
+        number = 5
+    if number >= 9:
+        return 'CRITICAL'
+    if number >= 7:
+        return 'HIGH'
+    if number >= 5:
+        return 'MEDIUM'
+    return 'LOW'
+
 checks = []
 for i in range(n):
     try:
@@ -992,14 +1016,20 @@ for i in range(n):
         w = 5
     cid = ids[i]
     refs = comp_map.get(cid, {}).get('references', [])
+    mscp = crosswalk.get(cid, {})
     checks.append({
         'id': cid,
         'category': cats[i],
         'title': titles[i],
         'status': statuses[i],
         'weight': w,
+        'severity': severity_for(w),
         'details': details[i],
         'remediation': remediations[i],
+        'mscp': {
+            'direct': mscp.get('direct', []),
+            'related': mscp.get('related', [])
+        },
         'references': refs
     })
 
@@ -1037,6 +1067,24 @@ if len(sys.argv) > idx + 19 and sys.argv[idx + 19]:
     try:
         data['diff'] = json.loads(sys.argv[idx + 19])
     except Exception:
+        pass
+
+baseline_file = os.environ.get('MSCP_BASELINE_FILE', '')
+if baseline_file:
+    try:
+        total = int(os.environ.get('MSCP_BASELINE_TOTAL_RULES', '0'))
+        direct = int(os.environ.get('MSCP_BASELINE_COVERED_RULES', '0'))
+        related = int(os.environ.get('MSCP_BASELINE_RELATED_RULES', '0'))
+        data['mscp_baseline'] = {
+            'file': baseline_file,
+            'title': os.environ.get('MSCP_BASELINE_TITLE', ''),
+            'rules_total': total,
+            'rules_direct': direct,
+            'rules_related_only': related,
+            'rules_uncovered': total - direct - related,
+            'selected_check_ids': [x for x in os.environ.get('MSCP_BASELINE_SELECTED_IDS', '').split(',') if x]
+        }
+    except ValueError:
         pass
 
 print(json.dumps(data, indent=2))
@@ -1130,6 +1178,7 @@ print(json.dumps(data, indent=2))
       \"title\": \"${j_title}\",
       \"status\": \"${RES_STATUSES[i]}\",
       \"weight\": ${w},
+      \"severity\": \"$(_get_severity_tag "$w")\",
       \"details\": \"${j_det}\",
       \"remediation\": \"${j_rem}\",
       \"references\": []

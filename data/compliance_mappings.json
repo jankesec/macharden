@@ -82,6 +82,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SI-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_sip_enable: Ensure System Integrity Protection is Enabled",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_sip_enable.yaml"
         }
       ]
     },
@@ -141,6 +146,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-28)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_filevault_enforce: Enforce FileVault",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_filevault_enforce.yaml"
         }
       ]
     },
@@ -201,6 +211,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (CM-10)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_gatekeeper_enable: Enable Gatekeeper",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_gatekeeper_enable.yaml"
         }
       ]
     },
@@ -260,6 +275,21 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-11)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_screensaver_password_enforce: Enforce Screen Saver Password",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_screensaver_password_enforce.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_screensaver_ask_for_password_delay_enforce: Enforce Session Lock After Screen Saver is Started",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_screensaver_ask_for_password_delay_enforce.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule system_settings_screensaver_timeout_enforce: Enforce Screen Saver Timeout",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_screensaver_timeout_enforce.yaml"
         }
       ]
     },
@@ -321,6 +351,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-2)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_guest_account_disable: Disable the Guest Account",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_guest_account_disable.yaml"
         }
       ]
     },
@@ -380,6 +415,21 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SI-2)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_software_update_enforce: Enforce Software Update Automatically",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_software_update_enforce.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_install_macos_updates_enforce: Enforce macOS Updates are Automatically Installed",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_install_macos_updates_enforce.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_critical_update_install_enforce: Enforce Critical Security Updates to be Installed",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_critical_update_install_enforce.yaml"
         }
       ]
     },
@@ -447,6 +497,26 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (CM-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_ssh_disable: Disable SSH Server for Remote Access Sessions",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_ssh_disable.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_screen_sharing_disable: Disable Screen Sharing and Apple Remote Desktop",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_screen_sharing_disable.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_rae_disable: Disable Remote Apple Events",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_rae_disable.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_smbd_disable: Disable Server Message Block Sharing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_smbd_disable.yaml"
         }
       ]
     },
@@ -506,6 +576,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_firewall_enable: Enable macOS Application Firewall",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_firewall_enable.yaml"
         }
       ]
     },
@@ -565,6 +640,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_firewall_stealth_mode_enable: Enable Firewall Stealth Mode",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_firewall_stealth_mode_enable.yaml"
         }
       ]
     },
@@ -1498,6 +1578,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SI-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_firmware_password_require: Enable Firmware Password",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_firmware_password_require.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_recovery_lock_enable: Enable Recovery Lock",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_recovery_lock_enable.yaml"
         }
       ]
     },
@@ -1557,6 +1647,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SI-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_secure_boot_verify: Ensure Secure Boot Level Set to Full",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_secure_boot_verify.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_authenticated_root_enable: Enable Authenticated Root",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_authenticated_root_enable.yaml"
         }
       ]
     },
@@ -1612,6 +1712,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (IA-2)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_automatic_login_disable: Disable Unattended or Automatic Logon to the System",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_automatic_login_disable.yaml"
         }
       ]
     },
@@ -1671,6 +1776,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-18)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_bluetooth_sharing_disable: Disable Bluetooth Sharing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_bluetooth_sharing_disable.yaml"
         }
       ]
     },
@@ -1726,6 +1836,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_airdrop_disable: Disable AirDrop",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_airdrop_disable.yaml"
         }
       ]
     },
@@ -1781,6 +1896,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_internet_sharing_disable: Disable Internet Sharing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_internet_sharing_disable.yaml"
         }
       ]
     },
@@ -1836,6 +1956,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AU-12)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_firewall_log_enable: Enable Firewall Logging",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_firewall_log_enable.yaml"
         }
       ]
     },
@@ -2059,6 +2184,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-6)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_home_folders_secure: Secure User's Home Folders",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_home_folders_secure.yaml"
         }
       ]
     },
@@ -2112,6 +2242,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AU-8)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_time_server_enforce: Enforce macOS Time Synchronization",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_time_server_enforce.yaml"
         }
       ]
     },
@@ -2166,6 +2301,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SI-3)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_config_data_install_enforce: Enforce Installation of XProtect Remediator and Gatekeeper Updates Automatically",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_config_data_install_enforce.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_malicious_code_prevention: Ensure the System Implements Malicious Code Protection Mechanisms",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_malicious_code_prevention.yaml"
         }
       ]
     },
@@ -2329,6 +2474,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-17)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule auth_ssh_password_authentication_disable: Disable Password Authentication for SSH",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/auth/auth_ssh_password_authentication_disable.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_sshd_permit_root_login_configure: Disable Root Login for SSH",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_sshd_permit_root_login_configure.yaml"
         }
       ]
     },
@@ -2437,6 +2592,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (CM-7)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_printer_sharing_disable: Disable Printer Sharing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_printer_sharing_disable.yaml"
         }
       ]
     },
@@ -2492,6 +2652,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (SC-41)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_usb_restricted_mode: USB Devices Must be Authorized Before Allowing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_usb_restricted_mode.yaml"
         }
       ]
     },
@@ -2547,6 +2712,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-11)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_sudo_timeout_configure: Configure Sudo Timeout Period to $ODV",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_sudo_timeout_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_sudoers_timestamp_type_configure: Configure Sudoers Timestamp Type",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_sudoers_timestamp_type_configure.yaml"
         }
       ]
     },
@@ -2720,6 +2895,16 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AU-2)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule system_settings_diagnostics_reports_disable: Disable Sending Diagnostic and Usage Data to Apple",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/system_settings/system_settings_diagnostics_reports_disable.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule os_diagnostics_reports_disable: Disable Sending Diagnostic and Usage Data to Apple",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_diagnostics_reports_disable.yaml"
         }
       ]
     },
@@ -2780,6 +2965,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-18)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_airdrop_disable: Disable AirDrop",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_airdrop_disable.yaml"
         }
       ]
     },
@@ -2839,6 +3029,11 @@
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AC-18)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule os_network_known_only: Only Allow Known Networks",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/os/os_network_known_only.yaml"
         }
       ]
     },
@@ -2935,13 +3130,8 @@
       },
       "references": [
         {
-          "type": "standard",
-          "name": "NIST macOS Security Compliance Project: audit_auditd_enabled",
-          "url": "https://github.com/usnistgov/macos_security"
-        },
-        {
           "type": "cis",
-          "name": "CIS Apple macOS Benchmark §3.1",
+          "name": "CIS Apple macOS Benchmark \u00a73.1",
           "url": "https://www.cisecurity.org/benchmark/apple_os"
         },
         {
@@ -2953,6 +3143,11 @@
           "type": "mitre",
           "name": "MITRE ATT&CK T1562.001",
           "url": "https://attack.mitre.org/techniques/T1562/001/"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_auditd_enabled: Enable Security Auditing",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_auditd_enabled.yaml"
         }
       ]
     },
@@ -2990,19 +3185,29 @@
       },
       "references": [
         {
-          "type": "standard",
-          "name": "NIST macOS Security Compliance Project: audit_control_mode_configure",
-          "url": "https://github.com/usnistgov/macos_security"
-        },
-        {
           "type": "cis",
-          "name": "CIS Apple macOS Benchmark §3.2 & §3.3",
+          "name": "CIS Apple macOS Benchmark \u00a73.2 & \u00a73.3",
           "url": "https://www.cisecurity.org/benchmark/apple_os"
         },
         {
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AU-9)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_control_owner_configure: Configure Audit_Control Owner to Root",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_control_owner_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_control_mode_configure: Configure Audit_Control Owner to Mode 440 or Less Permissive",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_control_mode_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule audit_control_group_configure: Configure Audit_Control Group to Wheel",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_control_group_configure.yaml"
         }
       ]
     },
@@ -3043,13 +3248,8 @@
       },
       "references": [
         {
-          "type": "standard",
-          "name": "NIST macOS Security Compliance Project: audit_acls_files_configure",
-          "url": "https://github.com/usnistgov/macos_security"
-        },
-        {
           "type": "cis",
-          "name": "CIS Apple macOS Benchmark §3.5",
+          "name": "CIS Apple macOS Benchmark \u00a73.5",
           "url": "https://www.cisecurity.org/benchmark/apple_os"
         },
         {
@@ -3061,6 +3261,21 @@
           "type": "mitre",
           "name": "MITRE ATT&CK T1070",
           "url": "https://attack.mitre.org/techniques/T1070/"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_acls_files_configure: Configure Audit Log Files to Not Contain Access Control Lists",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_acls_files_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_acls_folders_configure: Configure Audit Log Folder to Not Contain Access Control Lists",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_acls_folders_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule audit_control_acls_configure: Configure Audit_Control to Not Contain Access Control Lists",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_control_acls_configure.yaml"
         }
       ]
     },
@@ -3097,19 +3312,34 @@
       },
       "references": [
         {
-          "type": "standard",
-          "name": "NIST macOS Security Compliance Project: audit_flags_lo_configure",
-          "url": "https://github.com/usnistgov/macos_security"
-        },
-        {
           "type": "cis",
-          "name": "CIS Apple macOS Benchmark §3.4",
+          "name": "CIS Apple macOS Benchmark \u00a73.4",
           "url": "https://www.cisecurity.org/benchmark/apple_os"
         },
         {
           "type": "nist",
           "name": "NIST SP 800-53 Rev. 5 (AU-11)",
           "url": "https://csrc.nist.gov/projects/csrc-publication/sp-800-53/rev-5"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_flags_lo_configure: Configure System to Audit All Log In and Log Out Events",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_flags_lo_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP rule audit_flags_aa_configure: Configure System to Audit All Authorization and Authentication Events",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_flags_aa_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule audit_flags_ad_configure: Configure System to Audit All Administrative Action Events",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_flags_ad_configure.yaml"
+        },
+        {
+          "type": "mscp",
+          "name": "NIST mSCP related rule audit_retention_configure: Configure Audit Retention to $ODV",
+          "url": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/rules/audit/audit_retention_configure.yaml"
         }
       ]
     }

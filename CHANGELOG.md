@@ -20,6 +20,35 @@ All notable changes to macharden are documented here. Releases follow
 
 ### Added
 
+- `--list-checks [category]` prints the control catalog: ID, severity, weight and the
+  CIS, NIST 800-53, MITRE ATT&CK and mSCP mappings for every check.
+- `--explain <ID>` audits one check only and prints its mappings, pinned mSCP rule links,
+  recorded evidence, remediation guidance and references. Check IDs are case-insensitive.
+- An advisory NIST macOS Security Compliance Project (mSCP) crosswalk in
+  `data/mscp_crosswalk.json`, pinned to `usnistgov/macos_security` at `6be8866`
+  (2026-12-17). 26 of the 54 checks map directly to 38 mSCP rules, 4 map only to related
+  rules and 24 have no rule. `data/compliance_mappings.json` now carries pinned mSCP
+  rule references, replacing four earlier unpinned links.
+- `docs/CHECKS.md` gains an mSCP column and a generated crosswalk summary.
+- `--mscp-baseline <file.yaml>` scopes a scan to an mSCP baseline (for example
+  `cis_lvl1_macos_27.0.yaml`), reports direct, related-only and uncovered rule counts,
+  and combines with `--category` and `--check`. The JSON report records the scope in a
+  top-level `mscp_baseline` object.
+- JSON check entries now carry `severity` (derived from the weight) and `mscp`
+  (`direct` and `related` rule ID arrays). The no-Python fallback also writes `severity`.
+- Regression tests for the catalog, `--explain`, the crosswalk (completeness, pinning and
+  reference consistency) and mSCP baseline scoping.
+
+### Fixed
+
+- JSON reports generated outside the checkout directory lost all per-check references
+  because the Python helper could not find `data/`. `BASE_DIR` is now exported so all
+  report helpers resolve their data from the installation.
+- The manual page now documents `--fail-on-warn`, `--min-score`, `--dry-run`, `--undo`
+  and the new catalog, explain and mSCP options.
+
+### Added
+
 - Scenario tests (`tests/scenarios/`, Phase 4 of the test runner): each scenario runs one check on
   only the evidence it is given. A coverage ratchet and a blind-run test keep new checks from
   reporting `PASS` without evidence.

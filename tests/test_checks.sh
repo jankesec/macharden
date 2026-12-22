@@ -26,6 +26,7 @@ source "${PROJECT_ROOT}/lib/remediate.sh"
 source "${PROJECT_ROOT}/lib/compliance.sh"
 source "${PROJECT_ROOT}/lib/diff.sh"
 source "${PROJECT_ROOT}/lib/report_sarif.sh"
+source "${PROJECT_ROOT}/lib/catalog.sh"
 
 # Test state
 TOTAL_TESTS=0
@@ -1651,6 +1652,250 @@ MACHAR_FORMAT=json MACHAR_QUIET=1 run_audit all >/dev/null 2>&1
 assert_eq "WARN" "${RES_STATUSES[1]:-}" "a check that reports no result is WARN, never PASS"
 assert_match "did not report a result" "${RES_DETAILS[1]:-}" "the engine explains that the check reported nothing"
 unset -f audit_zz_silent
+reset_engine
+
+
+# ==============================================================================
+# Suite 25: Control catalog, --explain and the NIST mSCP crosswalk
+# ==============================================================================
+echo "\n\033[1m[Suite 25] Control catalog, --explain and the mSCP crosswalk\033[0m"
+
+CROSSWALK_FILE="${PROJECT_ROOT}/data/mscp_crosswalk.json"
+assert_file_exists "$CROSSWALK_FILE" "data/mscp_crosswalk.json exists"
+
+if python3 - "${PROJECT_ROOT}/data/compliance_mappings.json" "$CROSSWALK_FILE" <<'PY' 2>/dev/null
+import json, sys
+mapping = json.load(open(sys.argv[1], encoding="utf-8"))["mappings"]
+doc = json.load(open(sys.argv[2], encoding="utf-8"))
+xw = doc["mappings"]
+assert set(xw) == set(mapping), "crosswalk and compliance mappings must list the same checks"
+assert len(xw) == 54
+index = doc["rule_index"]
+assert index and all(v.get("title") and v.get("path") for v in index.values())
+assert all(v["path"].startswith("rules/") and v["path"].endswith(".yaml") for v in index.values())
+seen = set()
+for cid, entry in xw.items():
+    assert isinstance(entry.get("direct"), list) and isinstance(entry.get("related"), list), cid
+    assert not (set(entry["direct"]) & set(entry["related"])), cid
+    for rule in entry["direct"] + entry["related"]:
+        assert rule in index, (cid, rule)
+    seen.update(entry["direct"] + entry["related"])
+assert seen == set(index), "every indexed rule is used by a check"
+src = doc["metadata"]["source"]
+assert len(src["revision"]) == 40 and src["repository"].endswith("macos_security")
+assert src["url_template"].startswith(src["repository"] + "/blob/" + src["revision"])
+direct_checks = sum(1 for v in xw.values() if v["direct"])
+assert direct_checks == 26, direct_checks
+# The mapping references bundled in the compliance data point at the same pinned rules.
+for cid, entry in xw.items():
+    refs = [r for r in mapping[cid]["references"] if r.get("type") == "mscp"]
+    direct_urls = set()
+    for r in refs:
+        assert src["revision"] in r["url"], (cid, r["url"])
+        direct_urls.add(r["url"])
+    for rule in entry["direct"] + entry["related"]:
+        url = src["url_template"].format(path=index[rule]["path"])
+        assert url in direct_urls, (cid, rule)
+PY
+then
+    log_test "PASS" "mSCP crosswalk is complete, pinned and consistent with the compliance references"
+else
+    log_test "FAIL" "mSCP crosswalk is complete, pinned and consistent with the compliance references"
+fi
+
+CATALOG_OUT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --list-checks 2>&1)
+assert_match "macharden control catalog" "$CATALOG_OUT" "--list-checks prints the control catalog"
+assert_match "HARD-01" "$CATALOG_OUT" "catalog lists the hardening checks"
+assert_match "os_sip_enable" "$CATALOG_OUT" "catalog shows the direct mSCP rule"
+assert_match "54 check" "$CATALOG_OUT" "catalog reports the registry size"
+CATALOG_IDS=$(print -r -- "$CATALOG_OUT" | grep -oE '(HARD|NET|SEC|PERS)-[0-9]{2}' | sort -u | wc -l | tr -d ' ')
+assert_eq "54" "$CATALOG_IDS" "catalog lists all 54 check IDs exactly once"
+
+CATALOG_NET=$("${PROJECT_ROOT}/bin/macharden" --no-profile --list-checks -c network 2>&1)
+assert_match "NET-01" "$CATALOG_NET" "catalog honors the category filter"
+assert_not_match "HARD-01" "$CATALOG_NET" "category-filtered catalog leaves other domains out"
+
+CATALOG_CWD_OUT=$(cd "$TEST_TMP_DIR" && "${PROJECT_ROOT}/bin/macharden" --no-profile --list-checks 2>&1)
+assert_match "macharden control catalog" "$CATALOG_CWD_OUT" "catalog works from a directory outside the checkout"
+
+EXPLAIN_OUT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --explain HARD-02 2>&1) || true
+assert_match "HARD-02 / " "$EXPLAIN_OUT" "--explain prints the check heading"
+assert_match "Severity" "$EXPLAIN_OUT" "--explain shows severity and weight"
+assert_match "mSCP crosswalk" "$EXPLAIN_OUT" "--explain shows the mSCP crosswalk section"
+assert_match "system_settings_filevault_enforce" "$EXPLAIN_OUT" "--explain names the direct mSCP rule"
+assert_match "Result[[:space:]]*:" "$EXPLAIN_OUT" "--explain includes the recorded result"
+assert_match "Evidence[[:space:]]*:" "$EXPLAIN_OUT" "--explain includes the detector evidence"
+assert_match "usnistgov/macos_security/blob/" "$EXPLAIN_OUT" "--explain links the pinned mSCP rule"
+assert_eq "1" "$(print -r -- "$EXPLAIN_OUT" | grep -c '^  Result')" "--explain audits only the requested check"
+
+EXPLAIN_LOWER=$("${PROJECT_ROOT}/bin/macharden" --no-profile --explain hard-02 2>&1) || true
+assert_match "HARD-02 / " "$EXPLAIN_LOWER" "--explain accepts a lower-case check ID"
+
+EXPLAIN_BAD_EC=0
+EXPLAIN_BAD=$("${PROJECT_ROOT}/bin/macharden" --no-profile --explain NOPE 2>&1) || EXPLAIN_BAD_EC=$?
+assert_eq "1" "$EXPLAIN_BAD_EC" "--explain rejects an unknown check ID"
+assert_match "unknown check ID 'NOPE'" "$EXPLAIN_BAD" "--explain names the unknown check ID"
+
+EXPLAIN_CONFLICT_EC=0
+EXPLAIN_CONFLICT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --explain HARD-02 -f json 2>&1) || EXPLAIN_CONFLICT_EC=$?
+assert_eq "1" "$EXPLAIN_CONFLICT_EC" "--explain rejects a conflicting report format"
+assert_match "do not combine" "$EXPLAIN_CONFLICT" "--explain explains the conflicting option"
+
+# JSON reports now carry severity and the mSCP crosswalk, also when run outside the checkout.
+reset_engine
+record_result "HARD-01" "hardening" "System Integrity Protection (SIP)" "PASS" 10 "SIP enabled" ""
+record_result "HARD-16" "hardening" "Diagnostic & Telemetry Reporting" "FAIL" 4 "telemetry on" ""
+record_result "ZZ-01" "hardening" "Synthetic check" "WARN" 7 "not mapped" ""
+calculate_hardening_index
+SEV_JSON="${TEST_TMP_DIR}/severity.json"
+report_json "$SEV_JSON" >/dev/null 2>&1
+if python3 - "$SEV_JSON" <<'PY' 2>/dev/null
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+by_id = {c["id"]: c for c in doc["checks"]}
+assert by_id["HARD-01"]["severity"] == "CRITICAL"
+assert by_id["HARD-16"]["severity"] == "LOW"
+assert by_id["ZZ-01"]["severity"] == "HIGH"
+assert "os_sip_enable" in by_id["HARD-01"]["mscp"]["direct"]
+assert by_id["ZZ-01"]["mscp"] == {"direct": [], "related": []}
+assert any(r.get("type") == "mscp" for r in by_id["HARD-01"]["references"])
+PY
+then
+    log_test "PASS" "JSON report carries severity and per-check mSCP rules"
+else
+    log_test "FAIL" "JSON report carries severity and per-check mSCP rules"
+fi
+
+SEV_FALLBACK="${TEST_TMP_DIR}/severity-fallback.json"
+MACHAR_NO_PYTHON=1 report_json "$SEV_FALLBACK" >/dev/null 2>&1
+if python3 - "$SEV_FALLBACK" <<'PY' 2>/dev/null
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+by_id = {c["id"]: c for c in doc["checks"]}
+assert by_id["HARD-01"]["severity"] == "CRITICAL", by_id["HARD-01"]
+assert by_id["ZZ-01"]["severity"] == "HIGH"
+PY
+then
+    log_test "PASS" "the no-python JSON fallback also writes severity"
+else
+    log_test "FAIL" "the no-python JSON fallback also writes severity"
+fi
+
+CWD_JSON="${TEST_TMP_DIR}/cwd.json"
+( cd "$TEST_TMP_DIR" && MACHAR_NO_COLOR=1 "${PROJECT_ROOT}/bin/macharden" --no-profile -c network -t NET-01 -f json -q -o "$CWD_JSON" ) >/dev/null 2>&1 || true
+if python3 - "$CWD_JSON" <<'PY' 2>/dev/null
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+check = doc["checks"][0]
+assert check["id"] == "NET-01"
+assert check["references"], "references were lost outside the checkout working directory"
+assert any(r.get("type") == "mscp" for r in check["references"]), "mSCP reference missing"
+assert check["mscp"]["direct"] == ["system_settings_firewall_enable"], check["mscp"]
+PY
+then
+    log_test "PASS" "JSON mappings resolve when macharden runs outside the checkout directory"
+else
+    log_test "FAIL" "JSON mappings resolve when macharden runs outside the checkout directory"
+fi
+reset_engine
+
+
+# ==============================================================================
+# Suite 26: mSCP baseline scoping
+# ==============================================================================
+echo "\n\033[1m[Suite 26] mSCP baseline scoping\033[0m"
+
+MSCP_BASELINE_FIXTURE="${TEST_TMP_DIR}/mscp-baseline.yaml"
+cat > "$MSCP_BASELINE_FIXTURE" <<'YAML'
+---
+title: 'Unit test baseline'
+platform:
+  os: macOS
+  version: 27.0
+profile:
+  - section: Auditing
+    rules:
+      - os_sip_enable
+      - audit_auditd_enabled
+      - system_settings_firewall_enable
+      - os_anti_virus_installed
+      - os_airdrop_disable
+  - section: Operating System
+    rules:
+      - os_gatekeeper_enable
+      - os_network_known_only
+YAML
+
+MSCP_JSON="${TEST_TMP_DIR}/mscp-baseline.json"
+MSCP_ERR="${TEST_TMP_DIR}/mscp-baseline.err"
+MSCP_EC=0
+"${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "$MSCP_BASELINE_FIXTURE" \
+    -f json -q --no-color -o "$MSCP_JSON" >/dev/null 2>"$MSCP_ERR" || MSCP_EC=$?
+assert_eq "0" "$MSCP_EC" "mSCP baseline scan completes with a passing exit status or findings (expected 0/1)"
+
+if python3 - "$MSCP_JSON" <<'PY' 2>/dev/null
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+ids = sorted(c["id"] for c in doc["checks"])
+assert ids == ["HARD-01", "HARD-03", "HARD-17", "HARD-18", "NET-01", "NET-07", "NET-12"], ids
+assert doc["summary"]["total_checks"] == 7, doc["summary"]
+b = doc["mscp_baseline"]
+assert b["title"] == "Unit test baseline", b
+assert b["rules_total"] == 7 and b["rules_direct"] == 5, b
+assert b["rules_related_only"] == 1 and b["rules_uncovered"] == 1, b
+assert sorted(b["selected_check_ids"]) == ids, b
+PY
+then
+    log_test "PASS" "mSCP baseline scopes checks and records coverage in the JSON report"
+else
+    log_test "FAIL" "mSCP baseline scopes checks and records coverage in the JSON report"
+fi
+
+MSCP_ERR_TEXT=$(cat "$MSCP_ERR")
+assert_match "mSCP baseline : Unit test baseline" "$MSCP_ERR_TEXT" "baseline title is reported on stderr"
+assert_match "7 total \\| 5 direct coverage \\| 1 related only \\| 1 uncovered" "$MSCP_ERR_TEXT" "baseline coverage counts are reported"
+assert_match "advisory crosswalk, not an mSCP compliance assessment" "$MSCP_ERR_TEXT" "baseline coverage states its limits"
+
+MSCP_BAD_EC=0
+MSCP_BAD_OUT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "${TEST_TMP_DIR}/does-not-exist.yaml" -q 2>&1) || MSCP_BAD_EC=$?
+assert_eq "1" "$MSCP_BAD_EC" "an unreadable mSCP baseline fails with exit 1"
+assert_match "not readable" "$MSCP_BAD_OUT" "an unreadable mSCP baseline explains the failure"
+
+MSCP_EMPTY="${TEST_TMP_DIR}/mscp-empty.yaml"
+printf 'title: Empty\nprofile:\n  - section: X\n    rules: []\n' > "$MSCP_EMPTY"
+MSCP_EMPTY_EC=0
+MSCP_EMPTY_OUT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "$MSCP_EMPTY" -q 2>&1) || MSCP_EMPTY_EC=$?
+assert_eq "1" "$MSCP_EMPTY_EC" "an mSCP baseline without rule IDs fails with exit 1"
+assert_match "no mSCP rule IDs found" "$MSCP_EMPTY_OUT" "an empty mSCP baseline is diagnosed"
+
+MSCP_NOMATCH="${TEST_TMP_DIR}/mscp-nomatch.yaml"
+printf 'title: No match\nprofile:\n  - section: X\n    rules:\n      - os_anti_virus_installed\n' > "$MSCP_NOMATCH"
+MSCP_NOMATCH_EC=0
+MSCP_NOMATCH_OUT=$("${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "$MSCP_NOMATCH" -q 2>&1) || MSCP_NOMATCH_EC=$?
+assert_eq "1" "$MSCP_NOMATCH_EC" "a baseline with no mapped check fails with exit 1"
+assert_match "none of the 1 mSCP rules" "$MSCP_NOMATCH_OUT" "an unmatched baseline is diagnosed"
+
+MSCP_SCOPE_JSON="${TEST_TMP_DIR}/mscp-scope.json"
+MSCP_SCOPE_ERR="${TEST_TMP_DIR}/mscp-scope.err"
+MSCP_SCOPE_EC=0
+"${PROJECT_ROOT}/bin/macharden" --no-profile --mscp-baseline "$MSCP_BASELINE_FIXTURE" -c network \
+    -f json -q > /dev/null 2>"$MSCP_SCOPE_ERR" -o "$MSCP_SCOPE_JSON" || MSCP_SCOPE_EC=$?
+assert_match "Scope         : 7 macharden check" "$(cat "$MSCP_SCOPE_ERR")" "baseline coverage is independent of the category filter"
+if python3 - "$MSCP_SCOPE_JSON" <<'PY' 2>/dev/null
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+ids = sorted(c["id"] for c in doc["checks"])
+assert ids == ["NET-01", "NET-07", "NET-12"], ids
+assert doc["summary"]["total_checks"] == 3, doc["summary"]
+PY
+then
+    log_test "PASS" "category and mSCP baseline filters combine"
+else
+    log_test "FAIL" "category and mSCP baseline filters combine"
+fi
+
+# The plain list command still lists every check, not only a baseline scope.
+assert_match "54 check" "$("${PROJECT_ROOT}/bin/macharden" --no-profile --list-checks 2>&1)" "baseline scoping does not change the catalog"
 reset_engine
 
 # ==============================================================================

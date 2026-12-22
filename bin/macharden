@@ -34,6 +34,9 @@ MACHAR_FAIL_ON_WARN=0
 MACHAR_MIN_SCORE=""
 MACHAR_DRY_RUN=0
 MACHAR_UNDO=0
+MACHAR_LIST_CHECKS=0
+MACHAR_EXPLAIN_ID=""
+MACHAR_MSCP_BASELINE=""
 
 # Printed when macharden cannot locate its support files: piped into a shell, copied without
 # lib/, or an incomplete download. Always exits with status 1.
@@ -72,6 +75,10 @@ Options:
   --fail-on-regression       Exit with code 2 if security posture regressed compared to baseline
   --fail-on-warn             Exit with code 1 if any warnings are found
   --min-score <threshold>    Exit with code 1 if Hardening Index is below threshold
+  --list-checks              List the check catalog with CIS, NIST, MITRE and mSCP mappings
+                             (combine with -c <category> to narrow the list)
+  --explain <id>             Run one check and print its mappings, evidence, remediation and references
+  --mscp-baseline <file>     Scope the audit to an mSCP baseline YAML and print rule coverage
   --fix                      Interactively prompt and apply remediation fixes for failed checks
   --dry-run                  Preview remediation actions without applying changes (use with --fix)
   --undo                     Undo the most recent remediation session from backup
@@ -99,6 +106,10 @@ Examples:
   macharden --min-score 85.5                # Fail if security score is below 85.5%
   macharden --fail-on-warn                  # Fail if any warning is detected
   macharden --compliance cis                # Run audit checks aligned with CIS benchmark
+  macharden --list-checks                   # List all checks with their mappings
+  macharden --list-checks -c network        # List only the network checks
+  macharden --explain HARD-02               # Audit one control and explain the result
+  macharden --mscp-baseline cis_lvl1_macos_27.0.yaml  # Scope to an NIST mSCP baseline
   macharden -q                              # Run quietly and display only executive summary
   macharden --generate-fix fix.sh           # Generate standalone remediation script
   macharden --fix                           # Interactively remediate failed security controls
@@ -176,6 +187,25 @@ while [[ $# -gt 0 ]]; do
                 exit 1
             fi
             MACHAR_MIN_SCORE="$1"
+            ;;
+        --list-checks)
+            MACHAR_LIST_CHECKS=1
+            ;;
+        --explain)
+            shift
+            if [[ $# -eq 0 || -z "$1" || "$1" == -* ]]; then
+                echo "Error: --explain requires a check ID (for example HARD-02). Run 'macharden --list-checks' to see them." >&2
+                exit 1
+            fi
+            MACHAR_EXPLAIN_ID="$1"
+            ;;
+        --mscp-baseline)
+            shift
+            if [[ $# -eq 0 || -z "$1" || "$1" == -* ]]; then
+                echo "Error: --mscp-baseline requires a baseline YAML file from the mSCP baselines/macos directory" >&2
+                exit 1
+            fi
+            MACHAR_MSCP_BASELINE="$1"
             ;;
         -o|--output)
             shift
@@ -307,6 +337,8 @@ if [[ ! -f "$SCRIPT_PATH" ]]; then
 fi
 SCRIPT_DIR="${SCRIPT_PATH:h}"
 BASE_DIR="${SCRIPT_DIR:h}"
+export BASE_DIR  # report generators (Python helpers) resolve data/ from here
+export MACHAR_VERSION
 LIB_DIR="$BASE_DIR/lib"
 
 # Ensure operating system is macOS (Darwin) for audit execution
@@ -316,7 +348,7 @@ if [[ "$(uname -s)" != "Darwin" && "${MACHAR_ALLOW_NON_DARWIN:-0}" -ne 1 ]]; the
 fi
 
 # Load Core Modules (verify that every module exists before sourcing any of them)
-MACHAR_CORE_MODULES=(i18n.sh ui.sh engine.sh report.sh report_html.sh remediate.sh monitor.sh compliance.sh diff.sh report_sarif.sh)
+MACHAR_CORE_MODULES=(i18n.sh ui.sh engine.sh report.sh report_html.sh remediate.sh monitor.sh compliance.sh diff.sh report_sarif.sh catalog.sh mscp.sh)
 for mod in "${MACHAR_CORE_MODULES[@]}"; do
     [[ -f "$LIB_DIR/$mod" ]] || macharden_missing_files_error "required module '$mod' not found in $LIB_DIR."
 done
@@ -390,13 +422,55 @@ for audit_file in "$LIB_DIR"/audit_*.sh; do
     fi
 done
 
+# Control discovery: --list-checks prints the catalog and exits; --explain audits one check.
+if (( MACHAR_LIST_CHECKS )); then
+    catalog_list_checks "$MACHAR_CATEGORY"
+    exit $?
+fi
+if [[ -n "$MACHAR_EXPLAIN_ID" ]]; then
+    _requested_explain_id="$MACHAR_EXPLAIN_ID"
+    if ! MACHAR_EXPLAIN_ID=$(catalog_resolve_id "$_requested_explain_id"); then
+        echo "Error: unknown check ID '$_requested_explain_id'. Run 'macharden --list-checks' to list valid IDs." >&2
+        exit 1
+    fi
+    if [[ "$MACHAR_FORMAT" != "term" || -n "$MACHAR_OUTPUT" || -n "$MACHAR_COMPLIANCE" \
+          || -n "$MACHAR_DIFF_FILE" || -n "$MACHAR_MSCP_BASELINE" ]] \
+          || (( MACHAR_DO_FIX || MACHAR_GEN_FIX || MACHAR_UNDO || MACHAR_ALERT )); then
+        echo "Error: --explain prints a single-check terminal view; do not combine it with --format, --output, --compliance, --diff, --mscp-baseline, --fix, --generate-fix, --undo or --alert." >&2
+        exit 1
+    fi
+    add_filter_check "$MACHAR_EXPLAIN_ID"
+fi
+
+# --mscp-baseline scopes the audit to checks whose mSCP crosswalk intersects the baseline.
+if [[ -n "$MACHAR_MSCP_BASELINE" ]]; then
+    mscp_baseline_load "$MACHAR_MSCP_BASELINE" || exit 1
+    mscp_baseline_apply || exit 1
+    # report_json records the scope in the machine-readable report.
+    export MSCP_BASELINE_FILE MSCP_BASELINE_TITLE MSCP_BASELINE_TOTAL_RULES \
+        MSCP_BASELINE_COVERED_RULES MSCP_BASELINE_RELATED_RULES
+    export MSCP_BASELINE_SELECTED_IDS="${(j:,:)MSCP_BASELINE_CHECK_IDS}"
+fi
+
 # Display Banner for Terminal UI mode
-if [[ "$MACHAR_FORMAT" == "term" && "$MACHAR_QUIET" -eq 0 ]]; then
+if [[ "$MACHAR_FORMAT" == "term" && "$MACHAR_QUIET" -eq 0 && -z "$MACHAR_EXPLAIN_ID" ]]; then
     ui_banner
 fi
 
 # Execute Audit Checks
+_saved_quiet="${MACHAR_QUIET:-0}"
+[[ -n "$MACHAR_EXPLAIN_ID" ]] && MACHAR_QUIET=1
 run_audit "$MACHAR_CATEGORY"
+MACHAR_QUIET="$_saved_quiet"
+
+# --explain prints the explanation card and stops before report generation.
+if [[ -n "$MACHAR_EXPLAIN_ID" ]]; then
+    if ! catalog_explain_check "$MACHAR_EXPLAIN_ID"; then
+        exit 1
+    fi
+    resolve_exit_status
+    exit $?
+fi
 
 # Baseline Drift & Diff Evaluation
 if [[ -n "$MACHAR_DIFF_FILE" ]]; then

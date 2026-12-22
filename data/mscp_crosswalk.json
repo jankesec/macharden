@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "metadata": {
+    "name": "macharden-mscp-crosswalk",
+    "version": "1.0.0",
+    "description": "Advisory crosswalk from macharden check IDs to NIST macOS Security Compliance Project (mSCP) rules. A direct mapping means the local detector tests the same setting as the mSCP rule. A related mapping is informational and is never counted as baseline coverage.",
+    "source": {
+      "name": "NIST macOS Security Compliance Project (mSCP)",
+      "repository": "https://github.com/usnistgov/macos_security",
+      "revision": "6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d",
+      "revision_date": "2026-12-17",
+      "retrieved": "2026-12-22",
+      "url_template": "https://github.com/usnistgov/macos_security/blob/6be8866557dfd3b68c70cbf6b8b02dcf8c9a800d/{path}"
+    },
+    "relations": {
+      "direct": "The local detector tests the same setting or requirement as the mSCP rule.",
+      "related": "A related mSCP rule that is stricter, narrower or broader than the local detector. Informational only."
+    },
+    "notes": "Mappings are advisory and were reviewed by hand. macharden is not an mSCP assessment and does not generate mSCP baselines or configuration profiles. Rule titles are quoted from mSCP at the pinned revision for identification."
+  },
+  "rule_index": {
+    "audit_acls_files_configure": {
+      "title": "Configure Audit Log Files to Not Contain Access Control Lists",
+      "path": "rules/audit/audit_acls_files_configure.yaml"
+    },
+    "audit_acls_folders_configure": {
+      "title": "Configure Audit Log Folder to Not Contain Access Control Lists",
+      "path": "rules/audit/audit_acls_folders_configure.yaml"
+    },
+    "audit_auditd_enabled": {
+      "title": "Enable Security Auditing",
+      "path": "rules/audit/audit_auditd_enabled.yaml"
+    },
+    "audit_control_acls_configure": {
+      "title": "Configure Audit_Control to Not Contain Access Control Lists",
+      "path": "rules/audit/audit_control_acls_configure.yaml"
+    },
+    "audit_control_group_configure": {
+      "title": "Configure Audit_Control Group to Wheel",
+      "path": "rules/audit/audit_control_group_configure.yaml"
+    },
+    "audit_control_mode_configure": {
+      "title": "Configure Audit_Control Owner to Mode 440 or Less Permissive",
+      "path": "rules/audit/audit_control_mode_configure.yaml"
+    },
+    "audit_control_owner_configure": {
+      "title": "Configure Audit_Control Owner to Root",
+      "path": "rules/audit/audit_control_owner_configure.yaml"
+    },
+    "audit_flags_aa_configure": {
+      "title": "Configure System to Audit All Authorization and Authentication Events",
+      "path": "rules/audit/audit_flags_aa_configure.yaml"
+    },
+    "audit_flags_ad_configure": {
+      "title": "Configure System to Audit All Administrative Action Events",
+      "path": "rules/audit/audit_flags_ad_configure.yaml"
+    },
+    "audit_flags_lo_configure": {
+      "title": "Configure System to Audit All Log In and Log Out Events",
+      "path": "rules/audit/audit_flags_lo_configure.yaml"
+    },
+    "audit_retention_configure": {
+      "title": "Configure Audit Retention to $ODV",
+      "path": "rules/audit/audit_retention_configure.yaml"
+    },
+    "auth_ssh_password_authentication_disable": {
+      "title": "Disable Password Authentication for SSH",
+      "path": "rules/auth/auth_ssh_password_authentication_disable.yaml"
+    },
+    "os_airdrop_disable": {
+      "title": "Disable AirDrop",
+      "path": "rules/os/os_airdrop_disable.yaml"
+    },
+    "os_authenticated_root_enable": {
+      "title": "Enable Authenticated Root",
+      "path": "rules/os/os_authenticated_root_enable.yaml"
+    },
+    "os_config_data_install_enforce": {
+      "title": "Enforce Installation of XProtect Remediator and Gatekeeper Updates Automatically",
+      "path": "rules/os/os_config_data_install_enforce.yaml"
+    },
+    "os_diagnostics_reports_disable": {
+      "title": "Disable Sending Diagnostic and Usage Data to Apple",
+      "path": "rules/os/os_diagnostics_reports_disable.yaml"
+    },
+    "os_firewall_log_enable": {
+      "title": "Enable Firewall Logging",
+      "path": "rules/os/os_firewall_log_enable.yaml"
+    },
+    "os_firmware_password_require": {
+      "title": "Enable Firmware Password",
+      "path": "rules/os/os_firmware_password_require.yaml"
+    },
+    "os_gatekeeper_enable": {
+      "title": "Enable Gatekeeper",
+      "path": "rules/os/os_gatekeeper_enable.yaml"
+    },
+    "os_home_folders_secure": {
+      "title": "Secure User's Home Folders",
+      "path": "rules/os/os_home_folders_secure.yaml"
+    },
+    "os_malicious_code_prevention": {
+      "title": "Ensure the System Implements Malicious Code Protection Mechanisms",
+      "path": "rules/os/os_malicious_code_prevention.yaml"
+    },
+    "os_network_known_only": {
+      "title": "Only Allow Known Networks",
+      "path": "rules/os/os_network_known_only.yaml"
+    },
+    "os_recovery_lock_enable": {
+      "title": "Enable Recovery Lock",
+      "path": "rules/os/os_recovery_lock_enable.yaml"
+    },
+    "os_secure_boot_verify": {
+      "title": "Ensure Secure Boot Level Set to Full",
+      "path": "rules/os/os_secure_boot_verify.yaml"
+    },
+    "os_sip_enable": {
+      "title": "Ensure System Integrity Protection is Enabled",
+      "path": "rules/os/os_sip_enable.yaml"
+    },
+    "os_sshd_permit_root_login_configure": {
+      "title": "Disable Root Login for SSH",
+      "path": "rules/os/os_sshd_permit_root_login_configure.yaml"
+    },
+    "os_sudo_timeout_configure": {
+      "title": "Configure Sudo Timeout Period to $ODV",
+      "path": "rules/os/os_sudo_timeout_configure.yaml"
+    },
+    "os_sudoers_timestamp_type_configure": {
+      "title": "Configure Sudoers Timestamp Type",
+      "path": "rules/os/os_sudoers_timestamp_type_configure.yaml"
+    },
+    "system_settings_automatic_login_disable": {
+      "title": "Disable Unattended or Automatic Logon to the System",
+      "path": "rules/system_settings/system_settings_automatic_login_disable.yaml"
+    },
+    "system_settings_bluetooth_sharing_disable": {
+      "title": "Disable Bluetooth Sharing",
+      "path": "rules/system_settings/system_settings_bluetooth_sharing_disable.yaml"
+    },
+    "system_settings_critical_update_install_enforce": {
+      "title": "Enforce Critical Security Updates to be Installed",
+      "path": "rules/system_settings/system_settings_critical_update_install_enforce.yaml"
+    },
+    "system_settings_diagnostics_reports_disable": {
+      "title": "Disable Sending Diagnostic and Usage Data to Apple",
+      "path": "rules/system_settings/system_settings_diagnostics_reports_disable.yaml"
+    },
+    "system_settings_filevault_enforce": {
+      "title": "Enforce FileVault",
+      "path": "rules/system_settings/system_settings_filevault_enforce.yaml"
+    },
+    "system_settings_firewall_enable": {
+      "title": "Enable macOS Application Firewall",
+      "path": "rules/system_settings/system_settings_firewall_enable.yaml"
+    },
+    "system_settings_firewall_stealth_mode_enable": {
+      "title": "Enable Firewall Stealth Mode",
+      "path": "rules/system_settings/system_settings_firewall_stealth_mode_enable.yaml"
+    },
+    "system_settings_guest_account_disable": {
+      "title": "Disable the Guest Account",
+      "path": "rules/system_settings/system_settings_guest_account_disable.yaml"
+    },
+    "system_settings_install_macos_updates_enforce": {
+      "title": "Enforce macOS Updates are Automatically Installed",
+      "path": "rules/system_settings/system_settings_install_macos_updates_enforce.yaml"
+    },
+    "system_settings_internet_sharing_disable": {
+      "title": "Disable Internet Sharing",
+      "path": "rules/system_settings/system_settings_internet_sharing_disable.yaml"
+    },
+    "system_settings_printer_sharing_disable": {
+      "title": "Disable Printer Sharing",
+      "path": "rules/system_settings/system_settings_printer_sharing_disable.yaml"
+    },
+    "system_settings_rae_disable": {
+      "title": "Disable Remote Apple Events",
+      "path": "rules/system_settings/system_settings_rae_disable.yaml"
+    },
+    "system_settings_screen_sharing_disable": {
+      "title": "Disable Screen Sharing and Apple Remote Desktop",
+      "path": "rules/system_settings/system_settings_screen_sharing_disable.yaml"
+    },
+    "system_settings_screensaver_ask_for_password_delay_enforce": {
+      "title": "Enforce Session Lock After Screen Saver is Started",
+      "path": "rules/system_settings/system_settings_screensaver_ask_for_password_delay_enforce.yaml"
+    },
+    "system_settings_screensaver_password_enforce": {
+      "title": "Enforce Screen Saver Password",
+      "path": "rules/system_settings/system_settings_screensaver_password_enforce.yaml"
+    },
+    "system_settings_screensaver_timeout_enforce": {
+      "title": "Enforce Screen Saver Timeout",
+      "path": "rules/system_settings/system_settings_screensaver_timeout_enforce.yaml"
+    },
+    "system_settings_smbd_disable": {
+      "title": "Disable Server Message Block Sharing",
+      "path": "rules/system_settings/system_settings_smbd_disable.yaml"
+    },
+    "system_settings_software_update_enforce": {
+      "title": "Enforce Software Update Automatically",
+      "path": "rules/system_settings/system_settings_software_update_enforce.yaml"
+    },
+    "system_settings_ssh_disable": {
+      "title": "Disable SSH Server for Remote Access Sessions",
+      "path": "rules/system_settings/system_settings_ssh_disable.yaml"
+    },
+    "system_settings_time_server_enforce": {
+      "title": "Enforce macOS Time Synchronization",
+      "path": "rules/system_settings/system_settings_time_server_enforce.yaml"
+    },
+    "system_settings_usb_restricted_mode": {
+      "title": "USB Devices Must be Authorized Before Allowing",
+      "path": "rules/system_settings/system_settings_usb_restricted_mode.yaml"
+    }
+  },
+  "mappings": {
+    "HARD-01": {
+      "direct": [
+        "os_sip_enable"
+      ],
+      "related": []
+    },
+    "HARD-02": {
+      "direct": [
+        "system_settings_filevault_enforce"
+      ],
+      "related": []
+    },
+    "HARD-03": {
+      "direct": [
+        "os_gatekeeper_enable"
+      ],
+      "related": []
+    },
+    "HARD-04": {
+      "direct": [
+        "system_settings_screensaver_password_enforce",
+        "system_settings_screensaver_ask_for_password_delay_enforce"
+      ],
+      "related": [
+        "system_settings_screensaver_timeout_enforce"
+      ]
+    },
+    "HARD-05": {
+      "direct": [
+        "system_settings_guest_account_disable"
+      ],
+      "related": []
+    },
+    "HARD-06": {
+      "direct": [
+        "system_settings_software_update_enforce",
+        "system_settings_install_macos_updates_enforce",
+        "system_settings_critical_update_install_enforce"
+      ],
+      "related": []
+    },
+    "HARD-07": {
+      "direct": [
+        "system_settings_ssh_disable",
+        "system_settings_screen_sharing_disable",
+        "system_settings_rae_disable",
+        "system_settings_smbd_disable"
+      ],
+      "related": []
+    },
+    "HARD-08": {
+      "direct": [
+        "os_firmware_password_require",
+        "os_recovery_lock_enable"
+      ],
+      "related": []
+    },
+    "HARD-09": {
+      "direct": [
+        "os_secure_boot_verify",
+        "os_authenticated_root_enable"
+      ],
+      "related": []
+    },
+    "HARD-10": {
+      "direct": [
+        "system_settings_automatic_login_disable"
+      ],
+      "related": []
+    },
+    "HARD-11": {
+      "direct": [
+        "system_settings_bluetooth_sharing_disable"
+      ],
+      "related": []
+    },
+    "HARD-12": {
+      "direct": [
+        "os_home_folders_secure"
+      ],
+      "related": []
+    },
+    "HARD-13": {
+      "direct": [
+        "system_settings_time_server_enforce"
+      ],
+      "related": []
+    },
+    "HARD-14": {
+      "direct": [],
+      "related": [
+        "os_config_data_install_enforce",
+        "os_malicious_code_prevention"
+      ]
+    },
+    "HARD-15": {
+      "direct": [
+        "system_settings_usb_restricted_mode"
+      ],
+      "related": []
+    },
+    "HARD-16": {
+      "direct": [
+        "system_settings_diagnostics_reports_disable",
+        "os_diagnostics_reports_disable"
+      ],
+      "related": []
+    },
+    "HARD-17": {
+      "direct": [],
+      "related": [
+        "os_airdrop_disable"
+      ]
+    },
+    "HARD-18": {
+      "direct": [
+        "audit_auditd_enabled"
+      ],
+      "related": []
+    },
+    "HARD-19": {
+      "direct": [
+        "audit_control_owner_configure",
+        "audit_control_mode_configure"
+      ],
+      "related": [
+        "audit_control_group_configure"
+      ]
+    },
+    "HARD-20": {
+      "direct": [
+        "audit_acls_files_configure",
+        "audit_acls_folders_configure"
+      ],
+      "related": [
+        "audit_control_acls_configure"
+      ]
+    },
+    "HARD-21": {
+      "direct": [
+        "audit_flags_lo_configure",
+        "audit_flags_aa_configure"
+      ],
+      "related": [
+        "audit_flags_ad_configure",
+        "audit_retention_configure"
+      ]
+    },
+    "NET-01": {
+      "direct": [
+        "system_settings_firewall_enable"
+      ],
+      "related": []
+    },
+    "NET-02": {
+      "direct": [
+        "system_settings_firewall_stealth_mode_enable"
+      ],
+      "related": []
+    },
+    "NET-03": {
+      "direct": [],
+      "related": []
+    },
+    "NET-04": {
+      "direct": [],
+      "related": []
+    },
+    "NET-05": {
+      "direct": [],
+      "related": []
+    },
+    "NET-06": {
+      "direct": [],
+      "related": []
+    },
+    "NET-07": {
+      "direct": [
+        "os_airdrop_disable"
+      ],
+      "related": []
+    },
+    "NET-08": {
+      "direct": [
+        "system_settings_internet_sharing_disable"
+      ],
+      "related": []
+    },
+    "NET-09": {
+      "direct": [
+        "os_firewall_log_enable"
+      ],
+      "related": []
+    },
+    "NET-10": {
+      "direct": [],
+      "related": []
+    },
+    "NET-11": {
+      "direct": [],
+      "related": []
+    },
+    "NET-12": {
+      "direct": [],
+      "related": [
+        "os_network_known_only"
+      ]
+    },
+    "SEC-01": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-02": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-03": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-04": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-05": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-06": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-07": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-08": {
+      "direct": [],
+      "related": [
+        "auth_ssh_password_authentication_disable",
+        "os_sshd_permit_root_login_configure"
+      ]
+    },
+    "SEC-09": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-10": {
+      "direct": [],
+      "related": []
+    },
+    "SEC-11": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-01": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-02": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-03": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-04": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-05": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-06": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-07": {
+      "direct": [],
+      "related": []
+    },
+    "PERS-08": {
+      "direct": [
+        "system_settings_printer_sharing_disable"
+      ],
+      "related": []
+    },
+    "PERS-09": {
+      "direct": [
+        "os_sudo_timeout_configure"
+      ],
+      "related": [
+        "os_sudoers_timestamp_type_configure"
+      ]
+    },
+    "PERS-10": {
+      "direct": [],
+      "related": []
+    }
+  },
+  "notes": {
+    "HARD-14": "The mSCP rules cover XProtect and Gatekeeper update settings; this detector looks for the XProtect bundle itself.",
+    "HARD-17": "os_airdrop_disable removes AirDrop; this check accepts Contacts Only as well as Off, so the mSCP rule is stricter.",
+    "NET-12": "os_network_known_only restricts Wi-Fi to known networks; this detector only checks whether open networks are auto-joined.",
+    "SEC-08": "The mSCP rules cover individual sshd options (root login, password authentication); this detector grades a broader set of sshd directives.",
+    "HARD-19": "audit_control_group_configure is related: the detector flags a group-writable file but does not verify the wheel group explicitly.",
+    "HARD-20": "audit_control_acls_configure is related: the detector reads audit_control for the log directory and checks ACLs there.",
+    "HARD-21": "The detector requires the lo and aa flags and reports retention for context; ad and retention are not pass/fail criteria."
+  }
+}

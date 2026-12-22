@@ -15,14 +15,15 @@ state and should be reviewed before use.
 - macOS 12 or later
 - Zsh
 - Python 3 (standard library only) for the interactive HTML report, SARIF output,
-  `--diff` baseline comparison, and compliance tags. It ships with the Xcode
-  Command Line Tools (`xcode-select --install`).
+  `--diff` baseline comparison, compliance tags, `--list-checks`, `--explain` and
+  `--mscp-baseline`. It ships with the Xcode Command Line Tools
+  (`xcode-select --install`).
 - administrator access only for remediations that require `sudo`
 
 The terminal and Markdown reports use native shell and macOS tools only. JSON output
-also works without Python 3; it then leaves out the per-check reference links. If a
-protected setting cannot be read, macharden should return a neutral or review
-result rather than requesting a password during a normal scan.
+also works without Python 3; it then leaves out the per-check reference links and the
+mSCP crosswalk fields. If a protected setting cannot be read, macharden should return a
+neutral or review result rather than requesting a password during a normal scan.
 
 ## Install
 
@@ -67,6 +68,28 @@ For a smaller review, select a category or specific controls:
 
 Use `--no-color` for logs and terminals that do not support ANSI colors.
 
+## Inspect the catalog and one control
+
+List every check with its severity, weight and mappings (this runs no detector):
+
+```bash
+./bin/macharden --list-checks
+./bin/macharden --list-checks -c network
+```
+
+To audit one check and read its full detail card, use `--explain`:
+
+```bash
+./bin/macharden --explain HARD-02
+```
+
+The card shows the category, severity and weight; CIS, NIST SP 800-53 and MITRE
+identifiers; the pinned mSCP crosswalk with rule titles and links; the recorded result and
+evidence; remediation guidance; and reference links. `--explain` audits only that check
+and exits `0` or `1` like a normal scan. It is a terminal view, so it cannot be combined
+with `--format`, `--output`, `--diff`, `--compliance`, `--mscp-baseline`, `--fix`,
+`--generate-fix`, `--undo` or `--alert`. Check IDs are accepted in either case.
+
 ## Understand results
 
 | Status | Interpretation | Score effect |
@@ -108,6 +131,30 @@ setting is guidance-only: macharden does not silently impose a Keychain timeout.
 Profiles can be supplied with `--profile`. Unless `--no-profile` is used,
 macharden also looks for `~/.macharden/profile` and `macharden.prf`.
 
+## Scope an audit with an mSCP baseline
+
+macharden carries an advisory crosswalk to the NIST macOS Security Compliance Project
+(mSCP). To run only the checks that relate to a baseline, pass a baseline YAML from
+mSCP's `baselines/macos` directory:
+
+```bash
+./bin/macharden --mscp-baseline ./cis_lvl1_macos_27.0.yaml
+./bin/macharden --mscp-baseline ./cis_lvl1_macos_27.0.yaml --category network
+```
+
+The loader reads only the baseline's title and rule list. It prints the number of baseline
+rules, how many have direct coverage, how many are related-only and how many have no local
+detector, then audits the checks whose crosswalk intersects the list. A JSON report adds a
+top-level `mscp_baseline` object with the same counts and the baseline-selected check IDs
+(before any `--category` or `--check` filter is applied).
+
+Coverage is advisory. A direct mapping means the detector tests the same requirement as the
+mSCP rule; a related mapping is nearby and never counted as coverage. macharden does not
+generate mSCP baselines or configuration profiles and this is not an mSCP compliance
+assessment. Rule IDs and titles are pinned to a recorded mSCP revision in
+[`data/mscp_crosswalk.json`](../data/mscp_crosswalk.json); [`CHECKS.md`](CHECKS.md) shows the
+crosswalk for every check.
+
 ## Generate reports
 
 ```bash
@@ -116,6 +163,11 @@ macharden also looks for `~/.macharden/profile` and `macharden.prf`.
 ./bin/macharden --format html --output report.html
 ./bin/macharden --format sarif --output report.sarif
 ```
+
+JSON check entries carry `severity` (derived from the weight) and `mscp` (`direct` and
+`related` rule IDs). When `--mscp-baseline` is used, the top-level `mscp_baseline` object
+records the scope and coverage counts. The no-Python JSON fallback writes `severity` but
+omits mapping-derived fields such as references and `mscp`.
 
 HTML reports are standalone and can be opened locally:
 

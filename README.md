@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Read-only macOS security audit with hardening guidance, baseline drift detection and CI gates.</strong><br>
-  54 checks mapped to CIS, NIST SP 800-53 and MITRE ATT&amp;CK · zsh · HTML, SARIF, JSON and Markdown reports
+  54 checks mapped to CIS, NIST SP 800-53, MITRE ATT&amp;CK and mSCP · zsh · HTML, SARIF, JSON and Markdown reports
 </p>
 
 <p align="center">
@@ -24,7 +24,8 @@
 - **Read-only by default.** A normal audit inspects configuration and changes nothing. Fixes run only when you pass `--fix`, and only typed `[EXEC]` actions can run; `[GUIDE]` items stay manual.
 - **Built for macOS.** SIP, FileVault, Gatekeeper, the application firewall, OpenBSM auditing, launchd persistence, BPF permissions, Keychain, SSH and secrets in dotfiles, not generic Unix checks.
 - **Made for pipelines.** Baseline drift (`--diff`), exit-code gates (`--fail-on-regression`, `--min-score`, `--fail-on-warn`) and SARIF 2.1.0 for GitHub code scanning.
-- **No third-party dependencies.** zsh does the work. The HTML dashboard, SARIF output, `--diff` and compliance tags use the system Python 3 (standard library only).
+- **Traceable controls.** Every check carries CIS, NIST SP 800-53 and MITRE ATT&CK identifiers plus an advisory crosswalk to NIST's macOS Security Compliance Project (mSCP) rules. `--list-checks` and `--explain` expose that metadata, and `--mscp-baseline` scopes a scan to an mSCP baseline.
+- **No third-party dependencies.** zsh does the work. The HTML dashboard, SARIF output, `--diff`, compliance tags, control catalog, `--explain` and `--mscp-baseline` use the system Python 3 (standard library only).
 
 ## Quick start
 
@@ -51,7 +52,7 @@ cd macharden && ./bin/macharden
 
 `make install` adds a symlink, shell completions and the man page (`man macharden`). macharden needs the `lib/` and `data/` directories next to `bin/`, so it cannot be piped from `curl` into a shell.
 
-**Requirements:** macOS 12 or later and zsh. The HTML dashboard, SARIF output, `--diff` and compliance tags also need Python 3 (standard library only), which ships with the Xcode Command Line Tools (`xcode-select --install`).
+**Requirements:** macOS 12 or later and zsh. The HTML dashboard, SARIF output, `--diff`, compliance tags, `--list-checks`, `--explain` and `--mscp-baseline` also need Python 3 (standard library only), which ships with the Xcode Command Line Tools (`xcode-select --install`).
 
 Your first report:
 
@@ -68,7 +69,20 @@ macharden -f html -o report.html && open report.html
 | Secrets, keys and credentials | 11 | API keys in shell profiles, exposed `.env` files, SSH keys and `sshd` configuration, cloud credentials, `PATH` permissions |
 | Persistence and daemons | 10 | LaunchAgents and LaunchDaemons, cron, `authorized_keys`, sudoers, privileged helper tools |
 
-[docs/CHECKS.md](docs/CHECKS.md) lists all 54 checks with their CIS, NIST and MITRE identifiers and weights. It is generated from `data/compliance_mappings.json`, the same data the reports use.
+[docs/CHECKS.md](docs/CHECKS.md) lists all 54 checks with their CIS, NIST and MITRE identifiers, their mSCP crosswalk and their weights. It is generated from `data/compliance_mappings.json`, the same data the reports use.
+
+## Inspect a control
+
+```bash
+macharden --list-checks                 # all 54 checks, severity, weight and mappings
+macharden --list-checks -c network      # narrow the catalog to one domain
+macharden --explain HARD-02             # run one check and print evidence, remediation, references
+```
+
+`--list-checks` is discovery only and runs no detector. `--explain` audits just the one
+requested check, then prints its CIS, NIST 800-53 and MITRE mappings, the mSCP rule
+references, the recorded evidence and the remediation guidance. It exits `0` or `1` like
+a normal audit.
 
 ## Reports and the dashboard
 
@@ -187,9 +201,27 @@ keychain-lock-on-sleep=no
 macharden --profile ./developer.prf
 ```
 
+## Scope a scan with an NIST mSCP baseline
+
+If your organisation works from mSCP, pass a baseline YAML from its `baselines/macos`
+directory. macharden selects the checks whose crosswalk intersects the baseline and reports
+the coverage:
+
+```bash
+macharden --mscp-baseline ./cis_lvl1_macos_27.0.yaml
+macharden --mscp-baseline ./cis_lvl1_macos_27.0.yaml -f json -o scoped.json
+```
+
+The coverage line separates **direct** mappings (the detector tests the same requirement)
+from **related** ones, and counts the baseline rules with no local detector. For mSCP
+revision `6be8866`, the CIS Level 1 macOS 27 baseline has 96 rules: 29 are directly covered,
+6 are related-only and 61 have no local detector. The JSON report records the scope in
+`mscp_baseline`. This is advisory scoping, not an mSCP compliance assessment: macharden does
+not generate mSCP baselines, configuration profiles or compliance scripts.
+
 ## How it relates to other tools
 
-- **[macOS Security Compliance Project (mSCP)](https://github.com/usnistgov/macos_security)** is a NIST-hosted project that generates baselines, configuration profiles and compliance scripts. Use it to author and enforce a baseline; macharden is a read-only audit and drift check that runs directly on a Mac or a macOS CI runner without generating anything first.
+- **[macOS Security Compliance Project (mSCP)](https://github.com/usnistgov/macos_security)** is a NIST-hosted project that generates baselines, configuration profiles and compliance scripts. Use it to author and enforce a baseline; macharden is a read-only audit and drift check that runs directly on a Mac or a macOS CI runner without generating anything first. `--mscp-baseline` can scope a macharden audit to a baseline, and [`docs/CHECKS.md`](docs/CHECKS.md) carries the pinned, advisory rule crosswalk.
 - **[Lynis](https://cisofy.com/lynis/)** is a security auditing tool for Unix-like systems that also supports macOS. macharden concentrates on macOS subsystems (SIP, FileVault, Gatekeeper, launchd, OpenBSM) and provides SARIF output, an HTML dashboard and drift gates.
 - **[CIS-CAT Pro](https://www.cisecurity.org/cybersecurity-tools/cis-cat-pro)** assesses systems against the CIS Benchmarks and is available with a CIS SecureSuite membership. macharden maps its checks to CIS, NIST and MITRE identifiers but is an independent project and does not replace an official benchmark assessment.
 
@@ -198,7 +230,7 @@ macharden --profile ./developer.prf
 ## Documentation
 
 - [User guide](docs/USER-GUIDE.md): install, first audit, profiles, reports, remediation, drift, scheduled scans and troubleshooting
-- [Security checks reference](docs/CHECKS.md): every check with its CIS, NIST and MITRE identifiers
+- [Security checks reference](docs/CHECKS.md): every check with its CIS, NIST, MITRE and mSCP identifiers
 - [Architecture](docs/ARCHITECTURE.md): runtime flow, scoring model, trust boundaries and remediation contract
 - [Manual page](docs/macharden.1): every command and option (`man macharden`)
 - [Changelog](CHANGELOG.md) and [security policy](SECURITY.md)
